@@ -1,0 +1,27 @@
+{
+  "meter_rollover_start": {
+    "prefix": "meter_rollover_start",
+    "body": "meter_rollover_start()",
+    "description": "Meter Rollover \u00b7 Detect dial rollover and report monotonically increasing meter readings or rollover corrections."
+  },
+  "meter_rollover_step": {
+    "prefix": "meter_rollover_step",
+    "body": "meter_rollover_step(${1:snapshot}, ${2:event}, ${3:value})",
+    "description": "Meter Rollover \u00b7 Detect dial rollover and report monotonically increasing meter readings or rollover corrections."
+  },
+  "meter_rollover_command": {
+    "prefix": "meter_rollover_command",
+    "body": "meter_rollover_command(${1:snapshot})",
+    "description": "Meter Rollover \u00b7 Detect dial rollover and report monotonically increasing meter readings or rollover corrections."
+  },
+  "meter_rollover_replay": {
+    "prefix": "meter_rollover_replay",
+    "body": "meter_rollover_replay(${1:events}, ${2:values})",
+    "description": "Meter Rollover \u00b7 Detect dial rollover and report monotonically increasing meter readings or rollover corrections."
+  },
+  "Import meter_rollover": {
+    "prefix": "use_meter_rollover",
+    "body": "use vendor::meter_rollover::meter_rollover;",
+    "description": "Import the installed Meter Rollover module"
+  }
+}

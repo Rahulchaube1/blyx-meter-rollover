@@ -1,0 +1,33 @@
+use std::cli;
+use vendor::meter_rollover::meter_rollover;
+
+fn main() {
+    let mut state = meter_rollover_start();
+    state = meter_rollover_step(state, "reading", 98.0);
+    println!(meter_rollover_command(state));
+    state = meter_rollover_step(state, "reading", 2.0);
+    println!(meter_rollover_command(state));
+    state = meter_rollover_step(state, "rollover", 2.0);
+    println!(meter_rollover_command(state));
+    state = meter_rollover_step(state, "reading", 4.0);
+    println!(meter_rollover_command(state));
+    println!(len(meter_rollover_step([], "bad", 0.0)));
+    println!(meter_rollover_command(meter_rollover_step(meter_rollover_start(), "unrecognized", 0.0)));
+    println!(len(meter_rollover_replay(args_new(), [1])));
+    let mut events = args_new();
+    events = args_push(events, "reading");
+    events = args_push(events, "reading");
+    events = args_push(events, "rollover");
+    events = args_push(events, "reading");
+    println!(meter_rollover_command(meter_rollover_replay(events, [98, 2, 2, 4])));
+    let branch_0 = meter_rollover_step([0, 0, 0], "reading", 0.0);
+    println!(at(branch_0, 0) == 1.0 && at(branch_0, 1) == 0.0 && meter_rollover_command(branch_0) == "seed_reading");
+    let branch_1 = meter_rollover_step([1, 0, 0], "reading", 0.0);
+    println!(at(branch_1, 0) == 1.0 && at(branch_1, 1) == 0.0 && meter_rollover_command(branch_1) == "advance_meter");
+    let branch_2 = meter_rollover_step([1, 1, 0], "reading", 0.0);
+    println!(at(branch_2, 0) == 2.0 && at(branch_2, 1) == 1.0 && meter_rollover_command(branch_2) == "confirm_rollover");
+    let branch_3 = meter_rollover_step([2, 1, 0], "rollover", 0.0);
+    println!(at(branch_3, 0) == 1.0 && at(branch_3, 1) == 0.0 && meter_rollover_command(branch_3) == "rebase_meter");
+    let branch_4 = meter_rollover_step([2, 0, 0], "correction", 0.0);
+    println!(at(branch_4, 0) == 1.0 && at(branch_4, 1) == 0.0 && meter_rollover_command(branch_4) == "replace_reading");
+}

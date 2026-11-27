@@ -1,0 +1,63 @@
+// Detect dial rollover and report monotonically increasing meter readings or rollover corrections.
+use std::cli;
+
+pub fn meter_rollover_start() -> vector { [0, 0, 0] }
+
+pub fn meter_rollover_step(snapshot: vector, event: str, value: f64) -> vector {
+    if len(snapshot) != 3 { return []; }
+    let phase = at(snapshot, 0);
+    let saved = at(snapshot, 1);
+    let previous = at(snapshot, 2);
+    if !(phase >= 0.0 && phase < 3.0 && phase % 1.0 == 0.0 && previous >= 0.0 && previous < 6.0 && previous % 1.0 == 0.0 && saved >= 0.0 && saved <= 9007199254740991.0 && saved % 1.0 == 0.0) { return []; }
+    if !(value >= 0.0 && value <= 1000000000.0 && value % 1.0 == 0.0) { return [phase, saved, 0]; }
+    // idle
+    if phase == 0.0 {
+        if event == "reading" {
+            return [1, value, 1]; // seed_reading
+        }
+    }
+    // tracking
+    if phase == 1.0 {
+        if event == "reading" && value>=saved {
+            return [1, value, 2]; // advance_meter
+        }
+        if event == "reading" && value<saved {
+            return [2, saved, 3]; // confirm_rollover
+        }
+    }
+    // verify
+    if phase == 2.0 {
+        if event == "rollover" && value<saved {
+            return [1, value, 4]; // rebase_meter
+        }
+        if event == "correction" && value>=saved {
+            return [1, value, 5]; // replace_reading
+        }
+    }
+    [phase, saved, 0]
+}
+
+pub fn meter_rollover_command(snapshot: vector) -> str {
+    if len(snapshot) != 3 { return "invalid"; }
+    let action = at(snapshot, 2);
+    if action == 0.0 { return "reject"; }
+    if action == 1.0 { return "seed_reading"; }
+    if action == 2.0 { return "advance_meter"; }
+    if action == 3.0 { return "confirm_rollover"; }
+    if action == 4.0 { return "rebase_meter"; }
+    if action == 5.0 { return "replace_reading"; }
+    "invalid"
+}
+
+// Stop at the first rejected event. No host effects run during replay.
+pub fn meter_rollover_replay(events: arglist, values: vector) -> vector {
+    if args_len(events) != len(values) { return []; }
+    let mut state = meter_rollover_start();
+    let mut i = 0;
+    while i < len(values) {
+        state = meter_rollover_step(state, args_at(events, i), at(values, i));
+        if at(state, 2) == 0.0 { return []; }
+        i += 1;
+    }
+    state
+}
