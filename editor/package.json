@@ -2,7 +2,7 @@
   "name": "blyx-meter-rollover",
   "displayName": "Meter Rollover for Blyx",
   "publisher": "RahulChaube",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Detect dial rollover and report monotonically increasing meter readings or rollover corrections.",
   "license": "MIT",
   "engines": {

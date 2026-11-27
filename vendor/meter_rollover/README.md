@@ -2,7 +2,9 @@
 
 Detect dial rollover and report monotonically increasing meter readings or rollover corrections.
 
-Logistics, utilities and production · framework · 0.1.1
+Logistics, utilities and production · framework · 0.1.2
+
+Framework bird: Rock ptarmigan male.
 
 ## Drive the workflow
 
@@ -31,10 +33,10 @@ blyxc native-run main.blyx -- reading 98 reading 2 rollover 2 reading 4
 ## Try the published project
 
 ```sh
-nest demo meter_rollover@0.1.1
+nest demo meter_rollover@0.1.2
 blyxc native-run meter_rollover-demo/main.blyx
 ```
 
-Install with `nest add meter_rollover@0.1.1` and import `vendor::meter_rollover::meter_rollover`.
+Install with `nest add meter_rollover@0.1.2` and import `vendor::meter_rollover::meter_rollover`.
 
 Maintained by Rahul Chaube. [Blyx](https://www.blyx-lang.space) · [GitHub](https://github.com/Rahulchaube1) · [LinkedIn](https://www.linkedin.com/in/rahulchaube1) · [Sponsor](https://github.com/sponsors/Rahulchaube1)
