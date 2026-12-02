@@ -1,0 +1,53 @@
+// Return zero on success or the one-based number of the first failed installation check.
+use std::cli;
+use meter_rollover;
+
+pub fn meter_rollover_verify_install() -> i64 {
+    let mut state = meter_rollover_start();
+    state = meter_rollover_step(state, "reading", 98.0);
+    if (meter_rollover_command(state)) != "seed_reading" { return 1; }
+    state = meter_rollover_step(state, "reading", 2.0);
+    if (meter_rollover_command(state)) != "confirm_rollover" { return 2; }
+    state = meter_rollover_step(state, "rollover", 2.0);
+    if (meter_rollover_command(state)) != "rebase_meter" { return 3; }
+    state = meter_rollover_step(state, "reading", 4.0);
+    if (meter_rollover_command(state)) != "advance_meter" { return 4; }
+    if (len(meter_rollover_step([], "bad", 0.0))) != 0 { return 5; }
+    if (meter_rollover_command(meter_rollover_step(meter_rollover_start(), "unrecognized", 0.0))) != "reject" { return 6; }
+    if (len(meter_rollover_replay(args_new(), [1]))) != 0 { return 7; }
+    let mut events = args_new();
+    events = args_push(events, "reading");
+    events = args_push(events, "reading");
+    events = args_push(events, "rollover");
+    events = args_push(events, "reading");
+    if (meter_rollover_command(meter_rollover_replay(events, [98, 2, 2, 4]))) != "advance_meter" { return 8; }
+    let branch_0 = meter_rollover_step([0, 0, 0], "reading", 0.0);
+    if (at(branch_0, 0) == 1.0 && at(branch_0, 1) == 0.0 && meter_rollover_command(branch_0) == "seed_reading") != true { return 9; }
+    let branch_1 = meter_rollover_step([1, 0, 0], "reading", 0.0);
+    if (at(branch_1, 0) == 1.0 && at(branch_1, 1) == 0.0 && meter_rollover_command(branch_1) == "advance_meter") != true { return 10; }
+    let branch_2 = meter_rollover_step([1, 1, 0], "reading", 0.0);
+    if (at(branch_2, 0) == 2.0 && at(branch_2, 1) == 1.0 && meter_rollover_command(branch_2) == "confirm_rollover") != true { return 11; }
+    let branch_3 = meter_rollover_step([2, 1, 0], "rollover", 0.0);
+    if (at(branch_3, 0) == 1.0 && at(branch_3, 1) == 0.0 && meter_rollover_command(branch_3) == "rebase_meter") != true { return 12; }
+    let branch_4 = meter_rollover_step([2, 0, 0], "correction", 0.0);
+    if (at(branch_4, 0) == 1.0 && at(branch_4, 1) == 0.0 && meter_rollover_command(branch_4) == "replace_reading") != true { return 13; }
+    0
+}
+
+// Describe a failing installation check without writing to standard output.
+pub fn meter_rollover_check_name(code: i64) -> str {
+    if code == 1 { return "reading 98.0: seed_reading"; }
+    if code == 2 { return "reading 2.0: confirm_rollover"; }
+    if code == 3 { return "rollover 2.0: rebase_meter"; }
+    if code == 4 { return "reading 4.0: advance_meter"; }
+    if code == 5 { return "len(meter_rollover_step([], \"bad\", 0.0))"; }
+    if code == 6 { return "meter_rollover_command(meter_rollover_step(meter_rollover_start(), \"unrecognized\", 0.0))"; }
+    if code == 7 { return "len(meter_rollover_replay(args_new(), [1]))"; }
+    if code == 8 { return "meter_rollover_command(meter_rollover_replay(events, [98, 2, 2, 4]))"; }
+    if code == 9 { return "at(branch_0, 0) == 1.0 && at(branch_0, 1) == 0.0 && meter_rollover_command(branch_0) == \"seed_reading\""; }
+    if code == 10 { return "at(branch_1, 0) == 1.0 && at(branch_1, 1) == 0.0 && meter_rollover_command(branch_1) == \"advance_meter\""; }
+    if code == 11 { return "at(branch_2, 0) == 2.0 && at(branch_2, 1) == 1.0 && meter_rollover_command(branch_2) == \"confirm_rollover\""; }
+    if code == 12 { return "at(branch_3, 0) == 1.0 && at(branch_3, 1) == 0.0 && meter_rollover_command(branch_3) == \"rebase_meter\""; }
+    if code == 13 { return "at(branch_4, 0) == 1.0 && at(branch_4, 1) == 0.0 && meter_rollover_command(branch_4) == \"replace_reading\""; }
+    ""
+}

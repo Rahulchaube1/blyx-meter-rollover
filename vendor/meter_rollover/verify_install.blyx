@@ -1,0 +1,14 @@
+use std::cli;
+use std::text;
+use verification;
+
+fn main() {
+    let failed = meter_rollover_verify_install();
+    if failed != 0 {
+        stderr_line("meter_rollover: installation check failed");
+        stderr_line(int_text(failed));
+        stderr_line(meter_rollover_check_name(failed));
+        process_exit(1);
+    }
+    println!("meter_rollover: installation checks passed");
+}
