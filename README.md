@@ -66,3 +66,10 @@ To call the 13 checks from your own Blyx test program, import `vendor::meter_rol
 The [Blyx framework editor source](https://github.com/Rahulchaube1/blyxxxx/tree/framework-editors-2026.12/editors/frameworks) also documents the editor editions.
 
 <!-- /blyx-installation-check -->
+
+<!-- blyx-batch-api -->
+## Resume a partially accepted event batch
+
+Import `vendor::meter_rollover::batch`. Pass the current state, an event list and a parallel numeric vector to `meter_rollover_replay_chunk(state, events, values)`. The receipt is `[status, accepted, phase, saved, prior_action]`. Status 0 means every event was accepted. Status 1 identifies the first rejected event at the zero-based index `accepted`. Call `meter_rollover_resume(receipt)` to recover the last accepted checkpoint, correct the failed event and submit the remaining input. Unequal input lengths return `[2, 0]`. Invalid starting states return `[3, 0]`.
+
+Run `blyxc native-run vendor/meter_rollover/batch_example.blyx` from an extracted Nest package. It accepts the `reading` event, stops at an unknown event and resumes from the checkpoint through `reading`. The final command is `advance_meter`.

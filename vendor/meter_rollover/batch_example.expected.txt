@@ -1,0 +1,4 @@
+Accepted events before retry
+1
+seed_reading
+advance_meter

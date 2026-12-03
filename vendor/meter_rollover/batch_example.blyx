@@ -1,0 +1,13 @@
+use std::cli;
+use meter_rollover;
+use batch;
+
+fn main() {
+    let first = meter_rollover_replay_chunk(meter_rollover_start(), args_push(args_push(args_new(), "reading"), "unrecognized"), [98.0, 0]);
+    let checkpoint = meter_rollover_resume(first);
+    let tail = meter_rollover_replay_chunk(checkpoint, args_push(args_push(args_push(args_new(), "reading"), "rollover"), "reading"), [2.0, 2.0, 4.0]);
+    println!("Accepted events before retry");
+    println!(at(first, 1));
+    println!(meter_rollover_command(checkpoint));
+    println!(meter_rollover_command(meter_rollover_resume(tail)));
+}
