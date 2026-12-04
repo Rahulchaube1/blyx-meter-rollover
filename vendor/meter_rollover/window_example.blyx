@@ -1,0 +1,16 @@
+use std::cli;
+use window;
+use meter_rollover;
+
+fn main() {
+    let initial = meter_rollover_cursor();
+    let first = meter_rollover_replay_window(initial, 0, args_push(args_new(), "reading"), [98.0]);
+    let remaining = args_push(args_push(args_push(args_push(args_new(), "reading"), "reading"), "rollover"), "reading");
+    let values = [98.0, 2.0, 2.0, 4.0];
+    let finished = meter_rollover_replay_window(first, 0, remaining, values);
+    let repeated = meter_rollover_replay_window(finished, 0, remaining, values);
+    println!(at(first, 1));
+    println!(at(finished, 1));
+    println!(at(repeated, 1));
+    println!(meter_rollover_command([at(repeated, 2), at(repeated, 3), at(repeated, 4)]));
+}
